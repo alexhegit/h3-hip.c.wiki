@@ -6,6 +6,7 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs** (`g
 
 *Project ident — 864×480, 56 frames, `--steps 20 --layers 50 --reuse 1`. Click for the MP4.*
 
+**Project page:** [alexhegit.github.io/h3-hip.c](https://alexhegit.github.io/h3-hip.c/) — speedup ladder, clip gallery, caveats  
 **Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c)  
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
