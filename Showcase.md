@@ -2,7 +2,14 @@
 
 Clips generated on a Strix Halo iGPU with this HIP port. Posters and MP4s live in the repo under [`assets/showcase/`](https://github.com/alexhegit/h3-hip.c/tree/main/assets/showcase).
 
-The titled [project ident](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident.mp4) at the top of the README is an ffmpeg overlay of a 864×480 run (`--steps 20 --layers 50 --reuse 1`). The ident **draft** below is untitled 512×288 model output.
+[![h3-hip.c ident](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/h3-hip-ident.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident.mp4)
+
+The titled [project ident](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident.mp4) above is an ffmpeg overlay of a 864×480 run (`--steps 20 --layers 50 --reuse 1`). The ident **draft** below is untitled 512×288 model output.
+
+| | |
+|---|---|
+| [![Fox](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/t2va-fox.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/t2va-fox.mp4)<br>**T2VA fox** | [![Linux 35](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/linux35.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/linux35.mp4)<br>**Linux 35 tribute** (untitled) |
+| [![Ident draft](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/h3-hip-ident-draft-raw.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident-draft-raw.mp4)<br>**Ident draft** (untitled) | [![AMD developer community](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/amd-developer-community-raw.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/amd-developer-community-raw.mp4)<br>**AMD developer community** (untitled Ref2VA) |
 
 | Clip | Kind | Knobs | File |
 |------|------|-------|------|
