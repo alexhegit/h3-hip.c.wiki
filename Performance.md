@@ -28,7 +28,7 @@ gfx1151 fox-s2 md5 is unchanged from v0.9.0: `1731f95c4aa582597cf83d57f46b8f9e`.
   -o outputs/fox-fast.mp4
 ```
 
-`--reuse 2` on 20 steps yields **11** DiT evaluations. Showcase fox uses `--layers 50 --reuse 1` and is **not** the fox-fast scoreboard.
+`--reuse 2` on 20 steps yields **11** DiT evaluations. fox-s2 / fox-fast are complete ~0.9 s MP4s, not truncated previews. Showcase fox uses `--layers 50 --reuse 1` and is **not** the fox-fast scoreboard.
 
 Long T2VA: [[Long video]]. gfx90a DiT is BF16 by default (`H3_INT8_MLP=1` restores INT8).
 

@@ -28,11 +28,12 @@ Compile with `HIP_ARCH=gfx1151` or `HIP_ARCH=gfx90a` (not a CLI flag). See [[Get
 
 `--ref-video` with an embedded soundtrack needs at least **2 seconds** of audio (request `--frames 56` or more).
 
-## fox-s2 vs fox-fast
+## fox-s2 vs fox-fast vs showcase
 
-Both are T2VA fox presets at 512² / 22 frames. They are **not** the same as the README fox showcase (`--layers 50 --reuse 1`).
+All three are complete T2VA MP4s (video + audio), not stubs. fox-s2 and fox-fast are **512² / 22 frames (~0.9 s at 24 fps)**.
 
-* **fox-s2:** `--steps 2 --layers 35 --reuse 1` — HIP A/B and md5.
-* **fox-fast:** `--steps 20 --layers 45 --reuse 2` — 11 DiT evals; apples-to-apples with upstream’s “first fast video” denoise wall.
+* **fox-s2:** `--steps 2 --layers 35 --reuse 1` — HIP A/B and gfx1151 md5.
+* **fox-fast:** `--steps 20 --layers 45 --reuse 2` — 11 DiT evals; upstream “first fast video”.
+* **fox showcase:** `--steps 20 --layers 50 --reuse 1` — README / wiki gallery fox.
 
-See [[Performance]].
+For ~15 s, keep fox-fast knobs and use `--seconds 15` at 864×480. See [[Long video]] and [[Performance]].
