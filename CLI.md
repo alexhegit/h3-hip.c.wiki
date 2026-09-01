@@ -24,6 +24,8 @@
 | `--profile` | Phase + op-class GPU timing |
 | `--ssd-streaming` | Stream BF16 DiT layers from SSD (not used in fox benches) |
 
+Compile with `HIP_ARCH=gfx1151` or `HIP_ARCH=gfx90a` (not a CLI flag). See [[Getting started]].
+
 `--ref-video` with an embedded soundtrack needs at least **2 seconds** of audio (request `--frames 56` or more).
 
 ## fox-s2 vs fox-fast

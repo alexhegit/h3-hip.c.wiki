@@ -1,22 +1,21 @@
-# Performance (gfx1151)
+# Performance
 
-Headline numbers for tagged releases, reproduced on an AMD Ryzen AI MAX+ 395 / Radeon 8060S with the official MiniMax-H3 checkpoint.
+Headline numbers for **v0.10.0**. Two HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** (HIP events) is the stable GPU figure.
 
-Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** (HIP events) is the stable GPU figure.
+In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.10.0/docs/PERFORMANCE.md).
 
-In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md). Session logs under `docs/perf/` are not user-facing.
+## v0.10.0 (2026-09-01)
 
-## v0.9.0 (2026-08-26)
+| Preset | gfx1151 | gfx90a |
+|--------|--------:|-------:|
+| fox-s2 E2E | 83–87 s | **~10.5 s** |
+| fox-fast E2E | ~95 s | **~18 s** |
+| 15 s cinematic E2E | 45.0 min | **12 min 33 s** |
 
-| Preset | Command knobs | E2E | Denoise GPU |
-|--------|---------------|----:|------------:|
-| **fox-s2** | 512² · 22 frames · `--steps 2 --layers 35 --reuse 1` | **83–87 s** | **6.3–6.5 s** |
-| **fox-fast** | 512² · 22 frames · `--steps 20 --layers 45 --reuse 2` | **95 s** | **28 s** (11 evals) |
-
-fox-s2 output md5 `1731f95c4aa582597cf83d57f46b8f9e` on that tree.
+gfx1151 fox-s2 md5 is unchanged from v0.9.0: `1731f95c4aa582597cf83d57f46b8f9e`.
 
 ```bash
-# fox-s2 — HIP A/B smoke (bit-identical check)
+# fox-s2 — HIP A/B smoke (gfx1151 md5 gate)
 ./h3 --profile -d /path/to/MiniMax-H3 \
   -p "A red fox walks through fresh snow." \
   --width 512 --height 512 --frames 22 --steps 2 --layers 35 --reuse 1 \
@@ -29,17 +28,16 @@ fox-s2 output md5 `1731f95c4aa582597cf83d57f46b8f9e` on that tree.
   -o outputs/fox-fast.mp4
 ```
 
-`--reuse 2` on 20 steps yields **11** DiT evaluations, not 20. Showcase fox uses `--layers 50 --reuse 1` (20 evals) and is **not** the fox-fast scoreboard.
+`--reuse 2` on 20 steps yields **11** DiT evaluations. Showcase fox uses `--layers 50 --reuse 1` and is **not** the fox-fast scoreboard.
 
-First invocation pays ~107 GiB of T2VA weight reads. Remaining E2E is mostly NVMe I/O; denoise is a small slice of fox-s2 and about a third of fox-fast.
+Long T2VA: [[Long video]]. gfx90a DiT is BF16 by default (`H3_INT8_MLP=1` restores INT8).
 
-## High-level history
+## gfx1151 history (v0.9.0)
 
 | When | fox-s2 E2E | fox-fast E2E | What landed |
 |------|-----------:|-------------:|-------------|
 | 2026-08-18 | ~257 s | — | First HIP profile |
 | 2026-08-19 | ~117 s | — | INT8 DiT, faster load I/O |
 | 2026-08-22 | — | ~213 s | First fox-fast measure |
-| **v0.9.0** | **83–87 s** | **95 s** | WMMA kernels; weights in VRAM carveout; AdaLN / VAE load overlap |
-
-Upstream [antirez/h3.c](https://github.com/antirez/h3.c) publishes **denoise wall** on an M5 Max, not T2VA end-to-end. Same fox-fast knobs: M5 **16.7 s** denoise wall vs HIP **~35 s**. That ratio mixes two GPUs and two memory systems; it is not a port-quality score.
+| **v0.9.0** | **83–87 s** | **95 s** | WMMA kernels; weights in VRAM carveout |
+| **v0.10.0** | same on gfx1151 | **~18 s** on gfx90a | Dual ISA; MI210 MFMA flash |

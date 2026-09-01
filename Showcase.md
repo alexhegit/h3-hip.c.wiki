@@ -1,4 +1,6 @@
-# Showcase (gfx1151)
+# Showcase (gfx1151 clips)
+
+Clips generated on a Strix Halo iGPU. The v0.10.0 binary on gfx1151 is the same quality path as v0.9.0. Posters and MP4s live in the repo under [`assets/showcase/`](https://github.com/alexhegit/h3-hip.c/tree/main/assets/showcase). Long T2VA timings on both ISAs: [[Long video]].
 
 Clips generated on a Strix Halo iGPU with this HIP port. Posters and MP4s live in the repo under [`assets/showcase/`](https://github.com/alexhegit/h3-hip.c/tree/main/assets/showcase).
 

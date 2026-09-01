@@ -1,46 +1,37 @@
-# Known issues (HIP / gfx1151)
+# Known issues (HIP)
 
-Gaps that do **not** block default `./h3` T2VA on Strix Halo. Production DiT uses BF16 activations and INT8 weights (hipBLAS).
+Gaps that do **not** block default `./h3` T2VA. Build with `HIP_ARCH=gfx1151` or `HIP_ARCH=gfx90a`.
 
-In-tree copy: [`docs/KNOWN_ISSUES.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/KNOWN_ISSUES.md).
+- **gfx1151:** BF16 activations, INT8 DiT weights, wave32 rocWMMA SDPA.
+- **gfx90a:** BF16 DiT weights (hipBLAS BF16 GEMM), wave64 MFMA flash. Restore INT8 with `H3_INT8_MLP=1`.
+
+In-tree copy: [`docs/KNOWN_ISSUES.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.10.0/docs/KNOWN_ISSUES.md).
 
 ## KI-001: CPU Euler sampler
 
 **Status:** intentional until a GPU Euler path is proven.
 
-`h3_gpu_is_m5()` returns 0, so DiT uses the host Euler sampler. Metal on M5 defaults to the GPU-state sampler (`H3_GPU_SAMPLER=1`). Default CLI works; timing and exact step numerics differ from M5 Metal.
+`h3_gpu_is_m5()` returns 0, so DiT uses the host Euler sampler. Default CLI works; timing and exact step numerics differ from M5 Metal.
 
 ## KI-002: Nearest-neighbor host scale
 
 **Status:** HIP host fallback (no Accelerate / vImage).
 
-Reference and preview resizes use nearest-neighbor in `h3_host.c`. Same-size canvases (no scale) are unaffected. `--ref-image` / first-last when the still is scaled: slightly sharper/blockier than Metal.
+`--ref-image` / first-last when the still is scaled: slightly sharper/blockier than Metal. Same-size canvases are unaffected.
 
 ## KI-003: MLX fixture numerical parity
 
 **Status:** pending without `misc/fixtures/`.
 
-`make parity` / `make real-parity` skip. HIP correctness is gated by CPU-oracle kernel tests, `make test`, `make hip-functional`, and end-to-end smokes — not bit-exact Metal dumps.
+HIP correctness is gated by CPU-oracle kernel tests, `make HIP_ARCH=… test`, `make hip-functional`, and end-to-end smokes.
 
 ## KI-004: Apple TensorOps kernels
 
-**Status:** deferred (same product decision as the CUDA sibling).
-
-M5 NAX / TensorOps shaders are not the HIP path. HIP uses its own INT8 tiles (`sdot4`) and fused MLP kernels.
+**Status:** deferred. HIP uses its own INT8 tiles (`sdot4`) and fused MLP kernels.
 
 ## Backlog
 
 | ID | Topic | Status |
 |----|-------|--------|
-| P | Remaining E2E vs Metal | fox-s2 is no longer GPU-bound; wall is mostly NVMe weight I/O. See [[Performance]]. |
+| P | Remaining E2E | gfx1151 fox-s2 wall is mostly NVMe I/O. gfx90a long T2VA is still DiT SDPA. See [[Performance]]. |
 | V | `--ref-video-audio VIDEO AUDIO` E2E clip | Same kernels as `--ref-video`; not separately showcased |
-
-## Profiling
-
-`--profile` sets `H3_PROFILE=1` and prints Metal-compatible phase lines plus an `op-classes` breakdown (linear / sdpa / conv / other). On HIP, `wait` / `root-gpu` is stream-sync only; use `op-classes` for GPU time.
-
-```bash
-rocprofv3 --hip-trace --kernel-trace --stats -o /tmp/h3-prof -- \
-  ./h3 --profile -d "$MODEL" -p "..." --width 512 --height 512 \
-  --frames 22 --steps 2 --layers 35 --reuse 1 -o /tmp/prof.mp4
-```

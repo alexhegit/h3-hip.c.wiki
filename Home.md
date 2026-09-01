@@ -1,17 +1,27 @@
 # h3-hip.c wiki
 
-HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs** (`gfx1151` / Strix Halo). The GPU backend is pure HIP so the same MiniMax-H3 CLI and model stack run on ROCm.
+HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. One tree, two HIP ISAs — pass `HIP_ARCH` (`gfx1151` Strix Halo, `gfx90a` MI210). The GPU backend is pure HIP so the same MiniMax-H3 CLI and model stack run on ROCm.
 
 [![h3-hip.c ident](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/h3-hip-ident.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident.mp4)
 
 *Project ident — 864×480, 56 frames, `--steps 20 --layers 50 --reuse 1`. Click for the MP4.*
 
-**Project page:** [alexhegit.github.io/h3-hip.c](https://alexhegit.github.io/h3-hip.c/) — speedup ladder, clip gallery, caveats  
-**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c)  
+**Project page:** [alexhegit.github.io/h3-hip.c](https://alexhegit.github.io/h3-hip.c/)  
+**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.10.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.10.0)  
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
 
-Current tagged line: **v0.9.0**.
+Current tagged line: **v0.10.0**.
+
+## Where it stands (v0.10.0)
+
+| Preset | gfx1151 | gfx90a |
+|--------|--------:|-------:|
+| fox-s2 E2E | 83–87 s | **~10.5 s** |
+| fox-fast E2E | ~95 s | **~18 s** |
+| 15 s cinematic E2E | 45.0 min | **12 min 33 s** |
+
+gfx1151 fox-s2 md5 is unchanged from v0.9.0: `1731f95c4aa582597cf83d57f46b8f9e`. Details: [[Performance]].
 
 ## Clips generated on gfx1151
 
@@ -22,23 +32,15 @@ Every clip below came out of this HIP build on a Strix Halo iGPU. Click a poster
 | [![Fox](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/t2va-fox.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/t2va-fox.mp4)<br>**T2VA fox** — 512² · 22f · `--layers 50 --reuse 1` | [![Linux 35](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/linux35.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/linux35.mp4)<br>**Linux 35 tribute** — 864×480 · 56f · untitled |
 | [![Ident draft](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/h3-hip-ident-draft-raw.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident-draft-raw.mp4)<br>**Ident draft** — 512×288 · 56f · untitled | [![AMD developer community](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/amd-developer-community-raw.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/amd-developer-community-raw.mp4)<br>**AMD developer community** — Ref2VA · 864×480 · untitled |
 
-Knobs and full prompts: [[Showcase]].
-
-## Where it stands (v0.9.0)
-
-| Preset | Knobs | E2E | Denoise GPU |
-|--------|-------|----:|------------:|
-| **fox-s2** | 512² · 22f · `--steps 2 --layers 35 --reuse 1` | **83–87 s** | **6.3–6.5 s** |
-| **fox-fast** | 512² · 22f · `--steps 20 --layers 45 --reuse 2` | **95 s** | **28 s** (11 evals) |
-
-Remaining end-to-end time is mostly NVMe weight I/O, not GPU. Details: [[Performance]].
+Knobs and full prompts: [[Showcase]]. Long T2VA: [[Long video]].
 
 ## Try it
 
 ```bash
 git clone https://github.com/alexhegit/h3-hip.c.git
 cd h3-hip.c
-make -j$(nproc) h3
+git checkout v0.10.0
+make HIP_ARCH=gfx1151 -j$(nproc) h3   # or HIP_ARCH=gfx90a
 
 ./h3 --profile -d /path/to/MiniMax-H3 \
   -p "A red fox walks through fresh snow." \
@@ -51,9 +53,11 @@ Full setup: [[Getting started]].
 
 ## Pages
 
-* [[Getting started]] — build, generate, tests
+* [[Getting started]] — `HIP_ARCH`, build, generate, tests
+* [[T2VA pipeline]] — models and dtypes
 * [[Showcase]] — gfx1151 clips and reproduce commands
-* [[Performance]] — fox-s2 / fox-fast scoreboard
+* [[Long video]] — 10 s / 15 s cinematic
+* [[Performance]] — fox-s2 / fox-fast / long T2VA scoreboard
 * [[Known issues]] — HIP gaps that do not block default T2VA
 * [[CLI]] — flags that matter on this port
 
