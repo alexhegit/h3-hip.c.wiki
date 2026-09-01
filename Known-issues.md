@@ -5,7 +5,7 @@ Gaps that do **not** block default `./h3` T2VA. Build with `HIP_ARCH=gfx1151` or
 - **gfx1151:** BF16 activations, INT8 DiT weights, wave32 rocWMMA SDPA.
 - **gfx90a:** BF16 DiT weights (hipBLAS BF16 GEMM), wave64 MFMA flash. Restore INT8 with `H3_INT8_MLP=1`.
 
-In-tree copy: [`docs/KNOWN_ISSUES.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.10.0/docs/KNOWN_ISSUES.md).
+In-tree copy: [`docs/KNOWN_ISSUES.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.10.1/docs/KNOWN_ISSUES.md).
 
 ## KI-001: CPU Euler sampler
 

@@ -1,10 +1,10 @@
 # Performance
 
-Headline numbers for **v0.10.0**. Two HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** (HIP events) is the stable GPU figure.
+Headline numbers for **v0.10.1** (unchanged from v0.10.0). Two HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** (HIP events) is the stable GPU figure.
 
-In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.10.0/docs/PERFORMANCE.md).
+In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.10.1/docs/PERFORMANCE.md).
 
-## v0.10.0 (2026-09-01)
+## v0.10.1 (2026-09-01)
 
 | Preset | gfx1151 | gfx90a |
 |--------|--------:|-------:|
