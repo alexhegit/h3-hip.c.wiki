@@ -12,7 +12,7 @@
 | `--steps` | Euler passes (default 20) |
 | `--layers` | DiT blocks: **50** exact, **45** fast, **40** aggressive |
 | `--reuse` | Denoiser reuse: **1** close, **2** fast, **3** aggressive |
-| `--token-reduction` | Pair video tokens in middle DiT blocks |
+| `--token-reduction` | Opt-in: pair video tokens in middle DiT blocks (faster long T2VA; visible quality trade; not fox-s2 md5) |
 | `--seed` | Default 42 |
 | `--first-frame` / `--last-frame` | FL2VA stills |
 | `--ref-image` | Ordered Ref2VA image (repeatable) |
@@ -36,4 +36,4 @@ All three are complete T2VA MP4s (video + audio), not stubs. fox-s2 and fox-fast
 * **fox-fast:** `--steps 20 --layers 45 --reuse 2` — 11 DiT evals; upstream “first fast video”.
 * **fox showcase:** `--steps 20 --layers 50 --reuse 1` — README / wiki gallery fox.
 
-For ~15 s, keep fox-fast knobs and use `--seconds 15` at 864×480. See [[Long video]] and [[Performance]].
+For ~15 s, keep fox-fast knobs and use `--seconds 15` at 864×480. Add `--token-reduction` only when wall clock matters more than the quality path (gfx1151 45.0 → **28.2 min**, gfx90a 12 min 33 s → **8 min 21 s**). See [[Long video]] and [[Performance]].

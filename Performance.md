@@ -2,7 +2,7 @@
 
 Headline numbers for **v0.10.1** (unchanged from v0.10.0). Two HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** (HIP events) is the stable GPU figure.
 
-In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.10.1/docs/PERFORMANCE.md).
+In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md).
 
 ## v0.10.1 (2026-09-01)
 
@@ -31,6 +31,13 @@ gfx1151 fox-s2 md5 is unchanged from v0.9.0: `1731f95c4aa582597cf83d57f46b8f9e`.
 `--reuse 2` on 20 steps yields **11** DiT evaluations. fox-s2 / fox-fast are complete ~0.9 s MP4s, not truncated previews. Showcase fox uses `--layers 50 --reuse 1` and is **not** the fox-fast scoreboard.
 
 Long T2VA: [[Long video]]. gfx90a DiT is BF16 by default (`H3_INT8_MLP=1` restores INT8).
+
+Optional **`--token-reduction`** (off by default; same CLI as h3-spark.c) pairs middle-block video tokens. Do not replace the tagged quality-path row (45.0 min / 12 min 33 s) with these numbers.
+
+| | quality path | **`--token-reduction`** |
+|--|--:|--:|
+| gfx1151 15 s E2E | 45.0 min | **28.2 min** (−37%); [perf-runs/TOKEN_REDUCTION.md](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/TOKEN_REDUCTION.md) |
+| gfx90a 15 s E2E | 12 min 33 s | **8 min 21 s** (−34%); [perf-mi210/TOKEN_REDUCTION.md](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-mi210/TOKEN_REDUCTION.md) |
 
 ## gfx1151 history (v0.9.0)
 

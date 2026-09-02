@@ -21,6 +21,8 @@ Current tagged line: **v0.10.1** (same kernels as v0.10.0).
 | fox-fast E2E | ~95 s | **~18 s** |
 | 15 s cinematic E2E | 45.0 min | **12 min 33 s** |
 
+Optional `--token-reduction` on the same 15 s clip (not the tagged scoreboard): gfx1151 **28.2 min**, gfx90a **8 min 21 s**. Usage: [[Long video]].
+
 gfx1151 fox-s2 md5 is unchanged from v0.9.0: `1731f95c4aa582597cf83d57f46b8f9e`. Details: [[Performance]].
 
 ## Clips generated on gfx1151
@@ -56,7 +58,7 @@ Full setup: [[Getting started]].
 * [[Getting started]] — `HIP_ARCH`, build, generate, tests
 * [[T2VA pipeline]] — models and dtypes
 * [[Showcase]] — gfx1151 clips and reproduce commands
-* [[Long video]] — 10 s / 15 s cinematic
+* [[Long video]] — 10 s / 15 s cinematic, `--token-reduction`
 * [[Performance]] — fox-s2 / fox-fast / long T2VA scoreboard
 * [[Known issues]] — HIP gaps that do not block default T2VA
 * [[CLI]] — flags that matter on this port
