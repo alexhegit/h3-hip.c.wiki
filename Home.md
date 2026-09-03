@@ -7,13 +7,13 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. On
 *Project ident — 864×480, 56 frames, `--steps 20 --layers 50 --reuse 1`. Click for the MP4.*
 
 **Project page:** [alexhegit.github.io/h3-hip.c](https://alexhegit.github.io/h3-hip.c/)  
-**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Last tag:** [v0.10.1](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.10.1) · **Scoreboard:** [`main`](https://github.com/alexhegit/h3-hip.c)  
+**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.11.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.11.0)  
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
 
-Last tag: **v0.10.1** (dual-ISA). The table below is **`main`** (2026-09-03), which also has gfx942.
+Current tagged line: **v0.11.0** (three ISAs: gfx1151 / gfx90a / gfx942).
 
-## Where it stands (`main`)
+## Where it stands (v0.11.0)
 
 | Preset | gfx1151 | gfx90a |
 |--------|--------:|-------:|
@@ -21,9 +21,9 @@ Last tag: **v0.10.1** (dual-ISA). The table below is **`main`** (2026-09-03), wh
 | fox-fast E2E | ~2 min (I/O) | **~18 s** |
 | 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** |
 
-Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): gfx1151 **27 min 3 s** (`main` all-opts), gfx90a **8 min 21 s**. Usage: [[Long video]].
+Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): gfx1151 **27 min 3 s** (all-opts), gfx90a **8 min 21 s**. Usage: [[Long video]].
 
-gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. Current `main` default VAE tiles: `34507f07…`. Details: [[Performance]].
+gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. v0.11.0 default VAE tiles: `34507f07…`. Details: [[Performance]].
 
 ## Clips generated on gfx1151
 
@@ -41,6 +41,7 @@ Knobs and full prompts: [[Showcase]]. Long T2VA: [[Long video]].
 ```bash
 git clone https://github.com/alexhegit/h3-hip.c.git
 cd h3-hip.c
+git checkout v0.11.0
 make HIP_ARCH=gfx1151 -j$(nproc) h3   # or HIP_ARCH=gfx90a / gfx942
 
 ./h3 --profile -d /path/to/MiniMax-H3 \

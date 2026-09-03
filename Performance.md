@@ -1,10 +1,10 @@
 # Performance
 
-Headline numbers for **`main`**. Three HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** is the stable GPU figure.
+Headline numbers for **v0.11.0**. Three HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** is the stable GPU figure.
 
-In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md).
+In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/v0.11.0/docs/PERFORMANCE.md).
 
-## Current (`main`, 2026-09-03)
+## Current release — v0.11.0 (2026-09-03)
 
 | Preset | gfx1151 | gfx90a | gfx942 |
 |--------|--------:|-------:|-------:|
@@ -12,7 +12,7 @@ In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob
 | fox-fast E2E | ~2 min (I/O) | **~18 s** | **~12 s** |
 | 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** | **~2.5 min** |
 
-gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. On current `main` default 512 px VAE tiles, fox-s2 is `34507f072c5cabbde6592b3f70b8fa35`.
+gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. On v0.11.0 default 512 px VAE tiles, fox-s2 is `34507f072c5cabbde6592b3f70b8fa35`.
 
 Halo 15 s quality path: denoise **36 min 38 s**, VAE **174 s** (2×1 @ 480 px), DiT peak **27.9 GiB**. Opt-in all-opts 15 s is **27 min 3 s** (TR + INT8 VAE; GPU sampler does not move Halo 15 s). Details: [[Long video]].
 
@@ -38,7 +38,7 @@ Optional **`--token-reduction`** (off by default; same CLI as h3-spark.c) pairs 
 
 | | quality path | speed path |
 |--|--:|--:|
-| gfx1151 15 s E2E | **40 min 46 s** (`main` 2026-09-03) | **27 min 3 s** (TR + INT8 VAE); GPU sampler does not move Halo 15 s |
+| gfx1151 15 s E2E | **40 min 46 s** (v0.11.0) | **27 min 3 s** (TR + INT8 VAE); GPU sampler does not move Halo 15 s |
 | gfx90a 15 s E2E | **12 min 11 s** | **8 min 21 s** (`--token-reduction`) |
 
 ## gfx1151 history (v0.9.0)
@@ -50,3 +50,4 @@ Optional **`--token-reduction`** (off by default; same CLI as h3-spark.c) pairs 
 | 2026-08-22 | — | ~213 s | First fox-fast measure |
 | **v0.9.0** | **83–87 s** | **95 s** | WMMA kernels; weights in VRAM carveout |
 | **v0.10.0** | same on gfx1151 | **~18 s** on gfx90a | Dual ISA; MI210 MFMA flash |
+| **v0.11.0** | ~85–90 s I/O | ~2 min I/O | gfx942; 512 px VAE tiles; 15 s **40 min 46 s** |
