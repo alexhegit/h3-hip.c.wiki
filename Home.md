@@ -21,7 +21,7 @@ Current tagged line: **v0.10.1** (same kernels as v0.10.0).
 | fox-fast E2E | ~2 min (I/O) | **~18 s** |
 | 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** |
 
-Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): gfx1151 **28.2 min** (2026-09-02), gfx90a **8 min 21 s**. Usage: [[Long video]].
+Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): gfx1151 **27 min 3 s** (`main` all-opts), gfx90a **8 min 21 s**. Usage: [[Long video]].
 
 gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. Current `main` default VAE tiles: `34507f07…`. Details: [[Performance]].
 

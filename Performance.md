@@ -14,7 +14,7 @@ In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob
 
 gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. On current `main` default 512 px VAE tiles, fox-s2 is `34507f072c5cabbde6592b3f70b8fa35`.
 
-Halo 15 s quality path: denoise **36 min 38 s**, VAE **174 s** (2×1 @ 480 px), DiT peak **27.9 GiB**. Opt-in `--token-reduction` 15 s is still **28.2 min** (measured 2026-09-02 vs then-45.0 min). Details: [[Long video]].
+Halo 15 s quality path: denoise **36 min 38 s**, VAE **174 s** (2×1 @ 480 px), DiT peak **27.9 GiB**. Opt-in all-opts 15 s is **27 min 3 s** (TR + INT8 VAE; GPU sampler does not move Halo 15 s). Details: [[Long video]].
 
 ```bash
 # fox-s2 — HIP A/B smoke (gfx1151 md5 gate)
