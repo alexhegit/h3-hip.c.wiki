@@ -34,12 +34,12 @@ Halo 15 s quality path: denoise **36 min 38 s**, VAE **174 s** (2×1 @ 480 px), 
 
 Long T2VA: [[Long video]]. gfx90a DiT is BF16 by default (`H3_INT8_MLP=1` restores INT8).
 
-Optional **`--token-reduction`** (off by default; same CLI as h3-spark.c) pairs middle-block video tokens. Do not replace the tagged quality-path row (45.0 min / 12 min 33 s) with these numbers.
+Optional **`--token-reduction`** (off by default; same CLI as h3-spark.c) pairs middle-block video tokens. Do not replace the tagged quality-path row (40 min 46 s / 12 min 11 s) with these numbers.
 
-| | quality path | **`--token-reduction`** |
+| | quality path | speed path |
 |--|--:|--:|
-| gfx1151 15 s E2E | 45.0 min | **28.2 min** (−37%); [perf-runs/TOKEN_REDUCTION.md](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/TOKEN_REDUCTION.md) |
-| gfx90a 15 s E2E | 12 min 33 s | **8 min 21 s** (−34%); [perf-mi210/TOKEN_REDUCTION.md](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-mi210/TOKEN_REDUCTION.md) |
+| gfx1151 15 s E2E | **40 min 46 s** (`main` 2026-09-03) | **27 min 3 s** (TR + INT8 VAE); GPU sampler does not move Halo 15 s |
+| gfx90a 15 s E2E | **12 min 11 s** | **8 min 21 s** (`--token-reduction`) |
 
 ## gfx1151 history (v0.9.0)
 

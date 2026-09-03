@@ -36,4 +36,4 @@ All three are complete T2VA MP4s (video + audio), not stubs. fox-s2 and fox-fast
 * **fox-fast:** `--steps 20 --layers 45 --reuse 2` — 11 DiT evals; upstream “first fast video”.
 * **fox showcase:** `--steps 20 --layers 50 --reuse 1` — README / wiki gallery fox.
 
-For ~15 s, keep fox-fast knobs and use `--seconds 15` at 864×480. Add `--token-reduction` only when wall clock matters more than the quality path (gfx1151 45.0 → **28.2 min**, gfx90a 12 min 33 s → **8 min 21 s**). See [[Long video]] and [[Performance]].
+For ~15 s, keep fox-fast knobs and use `--seconds 15` at 864×480. Add `--token-reduction` plus `H3_INT8_VAE=1` only when wall clock matters more than the quality path (gfx1151 40 min 46 s → **27 min 3 s**, gfx90a 12 min 11 s → **8 min 21 s**). See [[Long video]] and [[Performance]].
