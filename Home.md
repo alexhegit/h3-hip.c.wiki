@@ -1,6 +1,6 @@
 # h3-hip.c wiki
 
-HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. One tree, three HIP ISAs — pass `HIP_ARCH` (`gfx1151` Strix Halo, `gfx90a` MI210, `gfx942` MI300X). The GPU backend is pure HIP so the same MiniMax-H3 CLI and model stack run on ROCm.
+HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. One tree — pass `HIP_ARCH` for **Strix Halo (gfx1151)**, **MI210 (gfx90a)**, or **MI300X (gfx942)**. The GPU backend is pure HIP so the same MiniMax-H3 CLI and model stack run on ROCm.
 
 [![h3-hip.c ident](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/h3-hip-ident.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident.mp4)
 
@@ -11,21 +11,21 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. On
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
 
-Current tagged line: **v0.11.0** (three ISAs: gfx1151 / gfx90a / gfx942).
+Current tagged line: **v0.11.0** — Strix Halo (gfx1151), MI210 (gfx90a), MI300X (gfx942).
 
 ## Where it stands (v0.11.0)
 
-| Preset | gfx1151 | gfx90a |
-|--------|--------:|-------:|
-| fox-s2 E2E | ~85–90 s (I/O) | **~10.8 s** |
-| fox-fast E2E | ~2 min (I/O) | **~18 s** |
-| 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** |
+| Preset | Strix Halo (gfx1151) | MI210 (gfx90a) | MI300X (gfx942) |
+|--------|---------------------:|---------------:|----------------:|
+| fox-s2 E2E | ~85–90 s (I/O) | **~10.8 s** | **~16 s** |
+| fox-fast E2E | ~2 min (I/O) | **~18 s** | **~12 s** |
+| 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** | **3 min 46 s** |
 
-Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): gfx1151 **27 min 3 s** (all-opts), gfx90a **8 min 21 s**. Usage: [[Long video]].
+Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): Strix Halo **27 min 3 s** (all-opts), MI210 **8 min 21 s**, MI300X **~2.4 min**. Usage: [[Long video]].
 
-gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. v0.11.0 default VAE tiles: `34507f07…`. Details: [[Performance]].
+Strix Halo **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. v0.11.0 default VAE tiles: `34507f07…`. Details: [[Performance]].
 
-## Clips generated on gfx1151
+## Clips generated on Strix Halo (gfx1151)
 
 Every clip below came out of this HIP build on a Strix Halo iGPU. Click a poster for the MP4. H3 cannot render readable captions, so any on-screen title was added with ffmpeg after generate.
 

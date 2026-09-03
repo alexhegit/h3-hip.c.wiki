@@ -1,4 +1,4 @@
-# Showcase (gfx1151 clips)
+# Showcase (Strix Halo clips)
 
 Clips generated on a Strix Halo iGPU. v0.11.0 is the quality-path scoreboard (larger VAE tiles than v0.9.0 / v0.10.x). Posters and MP4s live in the repo under [`assets/showcase/`](https://github.com/alexhegit/h3-hip.c/tree/main/assets/showcase). Long T2VA timings: [[Long video]].
 
