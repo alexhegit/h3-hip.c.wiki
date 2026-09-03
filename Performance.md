@@ -1,18 +1,20 @@
 # Performance
 
-Headline numbers for **v0.10.1** (unchanged from v0.10.0). Two HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** (HIP events) is the stable GPU figure.
+Headline numbers for **`main`**. Three HIP ISAs share one tree; build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** is the stable GPU figure.
 
 In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md).
 
-## v0.10.1 (2026-09-01)
+## Current (`main`, 2026-09-03)
 
-| Preset | gfx1151 | gfx90a |
-|--------|--------:|-------:|
-| fox-s2 E2E | 83–87 s | **~10.5 s** |
-| fox-fast E2E | ~95 s | **~18 s** |
-| 15 s cinematic E2E | 45.0 min | **12 min 33 s** |
+| Preset | gfx1151 | gfx90a | gfx942 |
+|--------|--------:|-------:|-------:|
+| fox-s2 E2E | ~85–90 s (I/O) | **~10.8 s** | **~16 s** |
+| fox-fast E2E | ~2 min (I/O) | **~18 s** | **~12 s** |
+| 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** | **~2.5 min** |
 
-gfx1151 fox-s2 md5 is unchanged from v0.9.0: `1731f95c4aa582597cf83d57f46b8f9e`.
+gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. On current `main` default 512 px VAE tiles, fox-s2 is `34507f072c5cabbde6592b3f70b8fa35`.
+
+Halo 15 s quality path: denoise **36 min 38 s**, VAE **174 s** (2×1 @ 480 px), DiT peak **27.9 GiB**. Opt-in `--token-reduction` 15 s is still **28.2 min** (measured 2026-09-02 vs then-45.0 min). Details: [[Long video]].
 
 ```bash
 # fox-s2 — HIP A/B smoke (gfx1151 md5 gate)

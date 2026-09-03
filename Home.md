@@ -1,6 +1,6 @@
 # h3-hip.c wiki
 
-HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. One tree, two HIP ISAs — pass `HIP_ARCH` (`gfx1151` Strix Halo, `gfx90a` MI210). The GPU backend is pure HIP so the same MiniMax-H3 CLI and model stack run on ROCm.
+HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. One tree, three HIP ISAs — pass `HIP_ARCH` (`gfx1151` Strix Halo, `gfx90a` MI210, `gfx942` MI300X). The GPU backend is pure HIP so the same MiniMax-H3 CLI and model stack run on ROCm.
 
 [![h3-hip.c ident](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/h3-hip-ident.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident.mp4)
 
@@ -13,17 +13,17 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. On
 
 Current tagged line: **v0.10.1** (same kernels as v0.10.0).
 
-## Where it stands (v0.10.1)
+## Where it stands (`main`)
 
 | Preset | gfx1151 | gfx90a |
 |--------|--------:|-------:|
-| fox-s2 E2E | 83–87 s | **~10.5 s** |
-| fox-fast E2E | ~95 s | **~18 s** |
-| 15 s cinematic E2E | 45.0 min | **12 min 33 s** |
+| fox-s2 E2E | ~85–90 s (I/O) | **~10.8 s** |
+| fox-fast E2E | ~2 min (I/O) | **~18 s** |
+| 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** |
 
-Optional `--token-reduction` on the same 15 s clip (not the tagged scoreboard): gfx1151 **28.2 min**, gfx90a **8 min 21 s**. Usage: [[Long video]].
+Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): gfx1151 **28.2 min** (2026-09-02), gfx90a **8 min 21 s**. Usage: [[Long video]].
 
-gfx1151 fox-s2 md5 is unchanged from v0.9.0: `1731f95c4aa582597cf83d57f46b8f9e`. Details: [[Performance]].
+gfx1151 **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. Current `main` default VAE tiles: `34507f07…`. Details: [[Performance]].
 
 ## Clips generated on gfx1151
 
