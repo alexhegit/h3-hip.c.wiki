@@ -5,6 +5,7 @@
 * [[T2VA pipeline]]
 * [[Showcase]]
 * [[Long video]]
+* [[Optimizations]]
 * [[Performance]]
 * [[Known issues]]
 * [[CLI]]

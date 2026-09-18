@@ -21,7 +21,7 @@ Current tagged line: **v0.11.0** — Strix Halo (gfx1151), MI210 (gfx90a), MI300
 | fox-fast E2E | ~2 min (I/O) | **~18 s** | **~12 s** |
 | 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** | **3 min 46 s** |
 
-Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): Strix Halo **27 min 3 s** (all-opts), MI210 **8 min 21 s**, MI300X **~2.4 min**. Usage: [[Long video]].
+Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): Strix Halo **27 min 3 s** (all-opts), MI210 **8 min 21 s**, MI300X **~2.4 min**. Usage: [[Long video]]. How the three-SKU speedups were built, including the later v0.12.0 / MI300X **179.5 s** 15 s quality path: [[Optimizations]].
 
 Strix Halo **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. v0.11.0 default VAE tiles: `34507f07…`. Details: [[Performance]].
 
@@ -59,6 +59,7 @@ Full setup: [[Getting started]].
 * [[T2VA pipeline]] — models and dtypes
 * [[Showcase]] — gfx1151 clips and reproduce commands
 * [[Long video]] — 10 s / 15 s cinematic, `--token-reduction`
+* [[Optimizations]] — INT8, flash SDPA, TR, Sol-Attn, and the three-SKU scoreboard
 * [[Performance]] — fox-s2 / fox-fast / long T2VA scoreboard
 * [[Known issues]] — HIP gaps that do not block default T2VA
 * [[CLI]] — flags that matter on this port
