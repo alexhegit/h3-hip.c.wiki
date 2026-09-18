@@ -7,23 +7,73 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. On
 *Project ident — 864×480, 56 frames, `--steps 20 --layers 50 --reuse 1`. Click for the MP4.*
 
 **Project page:** [alexhegit.github.io/h3-hip.c](https://alexhegit.github.io/h3-hip.c/)  
-**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.11.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.11.0)  
+**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.12.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.12.0)  
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
 
-Current tagged line: **v0.11.0** — Strix Halo (gfx1151), MI210 (gfx90a), MI300X (gfx942).
+Current tagged line: **v0.12.0** (2026-09-12). `h3 --info` prints `h3-hip 0.12.0`. INT8 DiT is the default on all three timed SKUs. How the levers work: [[Optimizations]].
 
-## Where it stands (v0.11.0)
+## Where it stands (v0.12.0)
+
+Same MiniMax-H3 checkpoint, same CLI knobs, one `HIP_ARCH` per binary. Complete muxed MP4s (video + audio). Treat E2E as a band (page cache); denoise GPU time is the stable figure. Peak live-tensor VRAM on 15 s is **27.9 GiB**.
 
 | Preset | Strix Halo (gfx1151) | MI210 (gfx90a) | MI300X (gfx942) |
 |--------|---------------------:|---------------:|----------------:|
-| fox-s2 E2E | ~85–90 s (I/O) | **~10.8 s** | **~16 s** |
-| fox-fast E2E | ~2 min (I/O) | **~18 s** | **~12 s** |
-| 15 s cinematic E2E | **40 min 46 s** | **12 min 11 s** | **3 min 46 s** |
+| fox-s2 E2E | ~85–90 s (I/O) | **11.2 s** | **3.3 s** |
+| fox-fast E2E | ~2 min (I/O) | **19.5 s** | **5.2 s** |
+| 15 s cinematic, dense, no TR | **40 min 4 s** | **12 min 12 s** | **179.5 s** |
+| 15 s `./bench/fox-15s.sh` (TR 4:30) | **26 min 56 s** | **8 min 13 s** | **114.7 s** |
+| 15 s-fast `fox-15s-fast.sh` | **20 min 44 s** | **6 min 18 s** | **83.1 s** |
 
-Optional `--token-reduction` on the same 15 s clip (not the quality-path scoreboard): Strix Halo **27 min 3 s** (all-opts), MI210 **8 min 21 s**, MI300X **~2.4 min**. Usage: [[Long video]]. How the three-SKU speedups were built, including the later v0.12.0 / MI300X **179.5 s** 15 s quality path: [[Optimizations]].
+fox-s2 / fox-fast are **512² · 22 frames**. 15 s cinematic is **864×480 · 362 frames**, `--steps 20 --layers 45 --reuse 2`. TR rows are **lossy** and off by default. Reproduce: [[Long video]]. Full tables: [[Performance]].
 
-Strix Halo **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. v0.11.0 default VAE tiles: `34507f07…`. Details: [[Performance]].
+Halo short-clip E2E is still NVMe-bound (~31 GiB host vs ~107 GiB weights). MI300X 15 s quality path is minutes, not tens of minutes.
+
+## What's new in v0.12.0
+
+v0.11.0 (2026-09-03) was the three-product line plus VAE tiles / INT8 workspace / sampler knobs. v0.12.0 keeps that tree and adds:
+
+* **INT8 DiT default on all ISAs** (v0.11.x was opt-in on CDNA; `H3_INT8_MLP=0` restores BF16).
+* **Fused gate + AdaLN** (plus INT8 quantize) in the DiT residual — denoise “other” / launch cut, not a new checkpoint.
+* **Per-step token-reduction schedule** (`H3_TOKEN_REDUCTION_SCHEDULE`); `./bench/fox-15s.sh` and **`fox-15s-fast.sh`** as canonical long-video scripts.
+* **Three-SKU retune** on 2026-09-12 (`bench/` presets + 15 s no-TR).
+* **FP8 DiT** on gfx942 only (`H3_FP8_MLP=1`, experimental, hipBLASLt E4M3 FNUZ).
+* **`--serve`** loopback HTTP daemon (protocol v1alpha, experimental).
+
+`--sol-attn` (lossy long SDPA) is **measured on all three SKUs** on the current `sol-attn` line. It is opt-in, off by default, and is **not** in the v0.12.0 tarball. Write-up: [`docs/SOL_ATTN.md`](https://github.com/alexhegit/h3-hip.c/blob/sol-attn/docs/SOL_ATTN.md) · [[Optimizations]].
+
+## v0.11.0 → v0.12.0
+
+Same prompts and cinematic knobs. v0.11.0 rows are the **INT8 quality path** from [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md) (Halo 2026-09-03, MI210 2026-09-02, MI300X 2026-09-02). The previous wiki Home quoted MI210 **BF16** 12 min 11 s and MI300X fox-s2 **~16 s** (BF16); those are not the INT8 columns below.
+
+### Quality path (dense SDPA, no token reduction)
+
+| Preset | SKU | v0.11.0 | v0.12.0 | vs v0.11.0 |
+|--------|-----|--------:|--------:|-----------:|
+| 15 s E2E | Halo | **40 min 46 s** | **40 min 4 s** | **−1.7%** |
+| 15 s denoise | Halo | 36 min 38 s (2198 s) | 36 min 7 s (2167 s) | **−1.4%** |
+| 15 s E2E | MI210 | **12 min 25 s** (INT8) | **12 min 12 s** | **−1.7%** |
+| 15 s denoise | MI210 | 11 min 00 s (660 s) | 10 min 47 s (647 s) | **−2%** |
+| 15 s E2E | MI300X | **3 min 46 s** (226 s) | **179.5 s** | **−21%** |
+| 15 s denoise | MI300X | 3 min 39 s | 176.2 s | **−19%** |
+| fox-s2 E2E | MI210 | 11.13 s | **11.16 s** | ~flat (I/O) |
+| fox-s2 E2E | MI300X | **~14 s** | **3.3 s** | load path; denoise was already 0.34 s → **0.29 s** |
+| fox-fast E2E | MI300X | **~12 s** | **5.2 s** | denoise 1.86 s → **1.94 s** |
+| fox-s2 / fox-fast E2E | Halo | I/O band | I/O band | unchanged story |
+
+The MI300X **15 s** cut is the GPU headline (fused residual + retune on a faster SDPA baseline). The MI300X **fox-s2 / fox-fast E2E** cut is mostly weight I/O, not denoise.
+
+### Speed path (lossy; do not quote as quality)
+
+| 15 s E2E | v0.11.0 | v0.12.0 | Notes |
+|----------|--------:|--------:|-------|
+| Halo | **27 min 3 s** (TR + INT8 VAE + sampler) | **26 min 56 s** (`fox-15s.sh` TR 4:30) | same ballpark; **20 min 44 s** with `fox-15s-fast.sh` |
+| MI210 | **8 min 21 s** (all-opts) | **8 min 13 s** (`fox-15s.sh`) | **6 min 18 s** fast script |
+| MI300X | **~2.4 min** (all-opts) | **114.7 s** (`fox-15s.sh`) | **83.1 s** fast script; TR denoise **−37%** vs no-TR on all three SKUs |
+
+v0.11 “all-opts” stacked sampler + INT8 VAE + TR. v0.12 `fox-15s.sh` is TR 4:30 on the retuned tree. Directionally comparable; not a single-flag A/B.
+
+Strix Halo **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. Default 512 px VAE tiles: `34507f07…`. Details: [[Performance]].
 
 ## Clips generated on Strix Halo (gfx1151)
 
@@ -34,14 +84,14 @@ Every clip below came out of this HIP build on a Strix Halo iGPU. Click a poster
 | [![Fox](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/t2va-fox.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/t2va-fox.mp4)<br>**T2VA fox** — 512² · 22f · `--layers 50 --reuse 1` | [![Linux 35](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/linux35.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/linux35.mp4)<br>**Linux 35 tribute** — 864×480 · 56f · untitled |
 | [![Ident draft](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/h3-hip-ident-draft-raw.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/h3-hip-ident-draft-raw.mp4)<br>**Ident draft** — 512×288 · 56f · untitled | [![AMD developer community](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/amd-developer-community-raw.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/amd-developer-community-raw.mp4)<br>**AMD developer community** — Ref2VA · 864×480 · untitled |
 
-Knobs and full prompts: [[Showcase]]. Long T2VA: [[Long video]].
+Knobs and full prompts: [[Showcase]]. Long T2VA: [[Long video]]. Halo 15 s dense / TR / Sol-Attn triptych: [fox-15s-3way-compare-gfx1151.mp4](https://github.com/alexhegit/h3-hip.c/blob/sol-attn/assets/showcase/fox-15s-3way-compare-gfx1151.mp4).
 
 ## Try it
 
 ```bash
 git clone https://github.com/alexhegit/h3-hip.c.git
 cd h3-hip.c
-git checkout v0.11.0
+git checkout v0.12.0
 make HIP_ARCH=gfx1151 -j$(nproc) h3   # or HIP_ARCH=gfx90a / gfx942
 
 ./h3 --profile -d /path/to/MiniMax-H3 \

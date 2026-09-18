@@ -7,27 +7,32 @@ presets. Same knobs on Strix Halo (gfx1151), MI210 (gfx90a), and MI300X
 (11 DiT evaluations), 864×480, T2VA, no references.
 
 Build with `HIP_ARCH=gfx1151`, `HIP_ARCH=gfx90a`, or `HIP_ARCH=gfx942`
-([[Getting started]]). Why 15 s is SDPA-bound, and what TR / Sol-Attn / INT8
-actually change: [[Optimizations]].
+([[Getting started]]). Why 15 s is SDPA-bound, and what
+TR / Sol-Attn / INT8 actually change: [[Optimizations]].
 
 ## Showcase clips
 
 | Clip | Product | Duration | E2E wall | Denoise wall | File |
 |------|---------|----------|----------|--------------|------|
 | 10 s cinematic office | Strix Halo (gfx1151) | 10.1 s (243 f) | **24.7 min** | 21.2 min | [`long-10s-cinematic.mp4`](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/long-10s-cinematic.mp4) |
-| **15 s cinematic office** | Strix Halo (gfx1151) | **15.1 s (362 f)** | **40 min 46 s** | **36 min 38 s** | [`long-15s-cinematic.mp4`](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/long-15s-cinematic.mp4) |
-| **15 s all-opts** | Strix Halo (gfx1151) | **15.1 s (362 f)** | **27 min 3 s** | **23 min 10 s** | sampler+TR+INT8 VAE; [`long-15s-all-opts-2026-09-03.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/long-15s-all-opts-2026-09-03.log) |
-| **15 s cinematic office** | MI210 (gfx90a) | **15.1 s (362 f)** | **12 min 11 s** | **10 min 47 s** | v0.11.0; 480 px VAE tiles |
-| **15 s + `--token-reduction`** | MI210 (gfx90a) | **15.1 s (362 f)** | **8 min 21 s** | **6 min 56 s** | opt-in; [`TOKEN_REDUCTION.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-mi210/TOKEN_REDUCTION.md) |
+| **15 s cinematic office** | Strix Halo (gfx1151) | **15.1 s (362 f)** | **40 min 4 s** | **36 min 7 s** | no TR, 2026-09-12; [`gfx1151-2026-09-12-fox-15s-notr.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/gfx1151-2026-09-12-fox-15s-notr.log) |
+| **15 s all-opts** | Strix Halo (gfx1151) | **15.1 s (362 f)** | **27 min 3 s** | **23 min 10 s** | sampler+TR+INT8 VAE; v0.11.0 |
+| **15 s `fox-15s.sh`** | Strix Halo (gfx1151) | **15.1 s (362 f)** | **26 min 56 s** | **22 min 53 s** | reuse=2+TR; [`gfx1151-2026-09-12-fox-15s.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/gfx1151-2026-09-12-fox-15s.log) |
+| **15 s-fast** | Strix Halo (gfx1151) | **15.1 s (362 f)** | **20 min 44 s** | **16 min 28 s** | reuse=3+TR; [`gfx1151-2026-09-12-fox-15s-fast.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/gfx1151-2026-09-12-fox-15s-fast.log) |
+| **15 s three-way** | Strix Halo (gfx1151) | **15.1 s (362 f)** | dense 40:57 / TR 27:46 / Sol 29:47 | — | labelled triptych; [`fox-15s-3way-compare-gfx1151.mp4`](https://github.com/alexhegit/h3-hip.c/blob/sol-attn/assets/showcase/fox-15s-3way-compare-gfx1151.mp4) |
+| **15 s cinematic office** | MI210 (gfx90a) | **15.1 s (362 f)** | **12 min 12 s** | **10 min 47 s** | no TR, 2026-09-12; [`gfx90a-2026-09-12-fox-15s-notr.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/gfx90a-2026-09-12-fox-15s-notr.log) |
+| **15 s `fox-15s.sh`** | MI210 (gfx90a) | **15.1 s (362 f)** | **8 min 13 s** | **6 min 48 s** | reuse=2+TR; [`gfx90a-2026-09-12-fox-15s.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/gfx90a-2026-09-12-fox-15s.log) |
+| **15 s-fast** | MI210 (gfx90a) | **15.1 s (362 f)** | **6 min 18 s** | **4 min 54 s** | reuse=3+TR; [`gfx90a-2026-09-12-fox-15s-fast.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/gfx90a-2026-09-12-fox-15s-fast.log) |
 
 Posters: `assets/showcase/long-*-cinematic.jpg`  
 Halo phase splits: [`docs/perf-runs/LONG_VIDEO.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/LONG_VIDEO.md)  
-MI210 session: [`docs/perf-mi210/STATUS.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-mi210/STATUS.md)
+MI210 2026-09-12: [`docs/perf-runs/MI210_2026-09-12.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/MI210_2026-09-12.md)
 
-10 s was not re-timed on MI210 or on v0.11.0 Strix Halo. The gallery MP4 is the
-**quality path** (no TR). Strix Halo (gfx1151) quality path on **v0.11.0**: E2E
-**40 min 46 s**, denoise **36 min 38 s**, VAE **174 s** (2×1 @ 480 px), DiT
-peak **27.9 GiB**. Log: [`long-15s-default-2026-09-03.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/long-15s-default-2026-09-03.log).
+10 s was not re-timed on MI210. The gallery MP4 is the **quality path** (no
+TR). Strix Halo (gfx1151) quality path on **`main` 2026-09-12**: E2E
+**40 min 4 s**, denoise **36 min 7 s**, VAE **171 s** (2×1 @ 480 px), DiT
+peak **27.9 GiB**. Log: [`gfx1151-2026-09-12-fox-15s-notr.log`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/gfx1151-2026-09-12-fox-15s-notr.log).
+v0.11.0 on the same knobs was 40 min 46 s / 36 min 38 s / 174 s.
 
 ## Reproduce the 15 s clip
 
@@ -56,11 +61,21 @@ No readable text, no logos, no subtitles. Premium technology documentary aesthet
 Add `--token-reduction` and `H3_INT8_VAE=1` when wall clock matters more than
 the quality path. GPU sampler is not required on Strix Halo (gfx1151).
 
+`--sol-attn` is a further **lossy** long-SDPA option (off by default; dense
+is the quality path). Strix Halo 15 s no-TR vs dense: E2E **−27%**, SDPA
+**−42%**, video **19.55 dB / 0.721**, audio SNR **10.99 dB**. MI210:
+E2E **−18%**, SDPA **−29%**; MI300X: E2E **−11%**, SDPA **−33%**. Same-seed
+Halo three-way (dense / TR / Sol-Attn, not stacked): TR is faster
+(**1666 s**, 18.23 dB / 0.667, audio **3.11 dB**); Sol-Attn is closer to
+dense (**1787 s**, 19.55 dB / 0.721, audio **10.99 dB**). Play
+[fox-15s-3way-compare-gfx1151.mp4](https://github.com/alexhegit/h3-hip.c/blob/sol-attn/assets/showcase/fox-15s-3way-compare-gfx1151.mp4).
+See [`docs/SOL_ATTN.md`](https://github.com/alexhegit/h3-hip.c/blob/sol-attn/docs/SOL_ATTN.md).
+
 | | quality path | **`--token-reduction`** |
 |--|--:|--:|
-| Strix Halo (gfx1151) 15 s E2E | **40 min 46 s** (v0.11.0) | **27 min 3 s** (all-opts) |
-| MI210 (gfx90a) 15 s E2E | 12 min 11 s | **8 min 21 s** (denoise 6 min 56 s all-opts) |
-| MI300X (gfx942) 15 s E2E | **3 min 46 s** | **~2.4 min** (all-opts) |
+| Strix Halo (gfx1151) 15 s E2E | **40 min 4 s** (no TR, 2026-09-12) | **26 min 56 s** (`fox-15s.sh`) |
+| MI210 (gfx90a) 15 s E2E | **12 min 12 s** (no TR, 2026-09-12) | **8 min 13 s** (`fox-15s.sh`) |
+| MI300X (gfx942) 15 s E2E | **179.5 s** (no TR, 2026-09-12) | **114.7 s** (`fox-15s.sh`) |
 
 ## Reproduce the 10 s clip
 

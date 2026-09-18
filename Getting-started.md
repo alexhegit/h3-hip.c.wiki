@@ -6,15 +6,16 @@ the Makefile does **not** probe the GPU.
 | Product | `HIP_ARCH` | Runtime DiT | Runtime SDPA |
 |---|---|---|---|
 | **Strix Halo** (RDNA, wave32) | `gfx1151` | INT8 weights (hipBLAS), BF16 activations | rocWMMA |
-| **MI210** (CDNA2, wave64) | `gfx90a` | BF16 weights (hipBLAS BF16 GEMM) | MFMA flash (BF16 QK, FP16 PV, FP32 accum) |
-| **MI300X** (CDNA3, wave64) | `gfx942` | same as MI210 | same as MI210 |
+| **MI210** (CDNA2, wave64) | `gfx90a` | INT8 weights (hipBLAS), BF16 activations | MFMA flash (BF16 QK, FP16 PV, FP32 accum) |
+| **MI300X** (CDNA3, wave64) | `gfx942` | INT8 weights (hipBLAS), BF16 activations | MFMA flash (BF16 QK, FP16 PV, FP32 accum) |
 
 Timed scoreboard SKUs are Strix Halo, MI210, and MI300X. MI250 / MI250X share
 `gfx90a` with MI210 but were not timed.
 
-Tagged **v0.11.0** is the three-product line plus VAE/INT8/sampler knobs. Strix Halo
+Tagged **v0.12.0** adds per-step TR schedule, fused gate+AdaLN kernel,
+and 3-GPU retune. INT8 DiT is now default on all ISAs. Strix Halo
 (gfx1151) fox-s2 **v0.9.0** md5 `1731f95c4aa582597cf83d57f46b8f9e` is the historical
-gate. On v0.11.0 the default 512 px VAE tile changes fox-s2 to
+gate. On v0.12.0 the default 512 px VAE tile changes fox-s2 to
 `34507f072c5cabbde6592b3f70b8fa35`.
 
 ## Build
@@ -22,7 +23,7 @@ gate. On v0.11.0 the default 512 px VAE tile changes fox-s2 to
 ```bash
 git clone https://github.com/alexhegit/h3-hip.c.git
 cd h3-hip.c
-git checkout v0.11.0
+git checkout v0.12.0
 
 # Strix Halo
 make HIP_ARCH=gfx1151 -j$(nproc) h3
@@ -39,7 +40,7 @@ make HIP_ARCH=gfx942 -j$(nproc) h3
 `make clean` does not need `HIP_ARCH`. After switching ISA, `make clean` then
 rebuild. A missing `HIP_ARCH` on any non-clean target is a hard error.
 
-Halo fox-s2 md5 gate (v0.9.0 hash; override `H3_FOX_S2_MD5` on v0.11.0):
+Halo fox-s2 md5 gate (v0.9.0 hash; override `H3_FOX_S2_MD5` on v0.12.0):
 
 ```bash
 make HIP_ARCH=gfx1151 halo-regression
@@ -58,8 +59,8 @@ Set `H3_MODEL` if weights are not at the Makefile default
 
 Official [MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3). T2VA uses
 `text_encoder/`, `transformer/`, `vae/`, and the audio decoder. See
-[T2VA pipeline](T2VA-pipeline.md) for dtypes (checkpoint BF16/F32; INT8 is
-runtime-only on gfx1151).
+[[T2VA pipeline]] for dtypes (checkpoint BF16/F32; INT8 DiT
+is runtime-only, default on all ISAs).
 
 ## First T2VA
 
@@ -82,22 +83,42 @@ Three fox presets (all complete MP4s, not stubs):
 | **fox showcase** | `--steps 20 --layers 50 --reuse 1` | README / wiki gallery fox |
 
 For a ~15 s clip, keep fox-fast knobs and raise `--seconds 15` at 864×480
-([Long video](Long-video.md)). Timings: [`docs/PERFORMANCE.md`](../PERFORMANCE.md).
+([[Long video]]). Timings: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md).
 
 Optional **`--token-reduction`** (off by default, same flag as h3-spark.c):
 pairs video tokens in middle DiT blocks. Faster long T2VA; **visible quality
 loss**; fox-s2 md5 gate does not apply. Generate prints a warning when on.
 
+Optional **`--sol-attn`** (off by default): lossy sparse SDPA for long
+sequences on gfx1151, gfx90a, and gfx942. Quality path stays dense. Fixed-seed
+15 s no-TR E2E/SDPA reductions: Halo −27%/−42%, MI210 −18%/−29%, MI300X
+−11%/−33%. See
+[`docs/SOL_ATTN.md`](https://github.com/alexhegit/h3-hip.c/blob/sol-attn/docs/SOL_ATTN.md).
+
 On a multi-GPU box bind one card: `H3_HIP_DEVICE=N` (default 0). Do not run two
 weight-streaming T2VA jobs against the same NVMe at once.
+
+## Daemon (experimental)
+
+Loopback HTTP for the DSH plugin (protocol v1alpha, not stable):
+
+```bash
+./h3 -d "$MODEL" --serve
+# http://127.0.0.1:8571/v1/info  header X-H3-Protocol: v1alpha
+```
+
+Env: `H3D_BIND`, `H3D_PORT`, `H3D_MODEL_PATH`, `H3D_OUTPUT_ROOT`,
+`H3D_MEDIA_ROOT`, `H3D_GPUS`. Spec: [`docs/DESIGN_DHS.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/DESIGN_DHS.md).
 
 ## Optional knobs
 
 ```text
-H3_INT8_MLP=1          # gfx90a/gfx942: INT8 DiT (gfx1151 default)
-H3_INT8_MLP=0          # gfx1151: keep BF16 DiT weights
+H3_INT8_MLP=1          # default on all ISAs; H3_INT8_MLP=0 for BF16
+H3_INT8_MLP=0          # disable INT8, use BF16 DiT weights
 H3_GPU_SAMPLER=1       # GPU Euler sampler (opt-in on HIP)
 H3_TOKEN_REDUCTION=1   # same as --token-reduction
+H3_TOKEN_REDUCTION_SCHEDULE=0:4:50,10:4:45,20:4:30  # per-step TR; or ./bench/fox-15s-sched.sh
+H3_SOL_ATTN=1          # same as --sol-attn; lossy long SDPA (off = quality)
 H3_INT8_VAE=1          # INT8 Video VAE weights (VRAM; fox VAE wall may not fall)
 H3_VAE_TILE_PIXELS=272 # restore v0.9.0-sized VAE tiles
 H3_SDPA_CDNA_FLASH=0   # gfx90a: hipBLAS score-matrix SDPA fallback
