@@ -1,20 +1,20 @@
 # Performance
 
-Headline numbers for **v0.12.0** (2026-09-12 retune), with **v0.11.0** kept as the previous tagged baseline. Timed SKUs: **Strix Halo (gfx1151)**, **MI210 (gfx90a)**, **MI300X (gfx942)**. Build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** is the stable GPU figure.
+Headline numbers for **v0.13.0** (2026-09-21). v0.12.0 / v0.11.0 stay as tagged baselines. Timed SKUs: **Strix Halo (gfx1151)**, **MI210 (gfx90a)**, **MI300X (gfx942)**. Build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** is the stable GPU figure.
 
 In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md). Narrative: [[Optimizations]].
 
-## Current release — v0.12.0 (2026-09-12)
+## Current release — v0.13.0 (2026-09-21)
 
-`h3 --info` prints `h3-hip 0.12.0`. Default DiT is **INT8** on all three ISAs.
+`h3 --info` prints `h3-hip 0.13.0`. Default DiT is **INT8** on all three ISAs. Cells below are **process E2E** unless noted.
 
 | Preset | Strix Halo (gfx1151) | MI210 (gfx90a) | MI300X (gfx942) |
 |--------|---------------------:|---------------:|----------------:|
-| fox-s2 E2E | ~85–90 s (I/O) | **11.2 s** | **3.3 s** |
-| fox-fast E2E | ~2 min (I/O) | **19.5 s** | **5.2 s** |
-| 15 s cinematic E2E (no TR) | **40 min 4 s** | **12 min 12 s** | **179.5 s** |
-| 15 s `./bench/fox-15s.sh` | **26 min 56 s** | **8 min 13 s** | **114.7 s** |
-| 15 s-fast `fox-15s-fast.sh` | **20 min 44 s** | **6 min 18 s** | **83.1 s** |
+| fox-s2 process E2E | ~85–90 s (I/O) | **11.2 s** | **10.6 s** |
+| fox-fast process E2E | ~2 min (I/O) | **19.5 s** | **9.8 s** |
+| 15 s cinematic E2E (no TR) | **40 min 4 s** | **12 min 12 s** | **199 s** |
+| 15 s `./bench/fox-15s.sh` | **26 min 56 s** | **8 min 13 s** | **149 s** |
+| 15 s 1344×768 | — | — | dense **947 s** / TR **612 s** / Sol **719 s** |
 
 Strix Halo **v0.9.0** fox-s2 md5 `1731f95c4aa582597cf83d57f46b8f9e`. Default 512 px VAE tiles: `34507f072c5cabbde6592b3f70b8fa35`.
 

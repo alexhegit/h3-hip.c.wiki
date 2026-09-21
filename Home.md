@@ -7,27 +7,33 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. On
 *Project ident — 864×480, 56 frames, `--steps 20 --layers 50 --reuse 1`. Click for the MP4.*
 
 **Project page:** [alexhegit.github.io/h3-hip.c](https://alexhegit.github.io/h3-hip.c/)  
-**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.12.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.12.0)  
+**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.13.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.13.0)  
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
 
-Current tagged line: **v0.12.0** (2026-09-12). `h3 --info` prints `h3-hip 0.12.0`. INT8 DiT is the default on all three timed SKUs. How the levers work: [[Optimizations]].
+Current tagged line: **v0.13.0** (2026-09-21). `h3 --info` prints `h3-hip 0.13.0`. INT8 DiT is the default on all three timed SKUs. How the levers work: [[Optimizations]].
 
-## Where it stands (v0.12.0)
+## Where it stands (v0.13.0)
 
-Same MiniMax-H3 checkpoint, same CLI knobs, one `HIP_ARCH` per binary. Complete muxed MP4s (video + audio). Treat E2E as a band (page cache); denoise GPU time is the stable figure. Peak live-tensor VRAM on 15 s is **27.9 GiB**.
+Same MiniMax-H3 checkpoint, same CLI knobs, one `HIP_ARCH` per binary. Complete muxed MP4s (video + audio). **Process E2E** is `/usr/bin/time` until the muxed MP4. **DiT total** is not time-to-MP4.
 
 | Preset | Strix Halo (gfx1151) | MI210 (gfx90a) | MI300X (gfx942) |
 |--------|---------------------:|---------------:|----------------:|
-| fox-s2 E2E | ~85–90 s (I/O) | **11.2 s** | **3.3 s** |
-| fox-fast E2E | ~2 min (I/O) | **19.5 s** | **5.2 s** |
-| 15 s cinematic, dense, no TR | **40 min 4 s** | **12 min 12 s** | **179.5 s** |
-| 15 s `./bench/fox-15s.sh` (TR 4:30) | **26 min 56 s** | **8 min 13 s** | **114.7 s** |
-| 15 s-fast `fox-15s-fast.sh` | **20 min 44 s** | **6 min 18 s** | **83.1 s** |
+| fox-s2 process E2E | ~85–90 s (I/O) | **11.2 s** | **10.6 s** |
+| fox-fast process E2E | ~2 min (I/O) | **19.5 s** | **9.8 s** |
+| 15 s cinematic, dense, no TR | **40 min 4 s** | **12 min 12 s** | **199 s** |
+| 15 s `./bench/fox-15s.sh` (TR 4:30) | **26 min 56 s** | **8 min 13 s** | **149 s** |
+| 15 s 1344×768 | — | — | dense **947 s** / TR **612 s** / Sol **719 s** |
 
-fox-s2 / fox-fast are **512² · 22 frames**. 15 s cinematic is **864×480 · 362 frames**, `--steps 20 --layers 45 --reuse 2`. TR rows are **lossy** and off by default. Reproduce: [[Long video]]. Full tables: [[Performance]].
+fox-s2 / fox-fast are **512² · 22 frames**. 15 s cinematic is **864×480 · 362 frames**. 1.0MP is **1344×768 · 362 frames**. TR / Sol-Attn are **lossy** and off by default. Reproduce: [[Long video]]. Full tables: [[Performance]].
 
-Halo short-clip E2E is still NVMe-bound (~31 GiB host vs ~107 GiB weights). MI300X 15 s quality path is minutes, not tens of minutes.
+Halo short-clip E2E is still NVMe-bound. v0.12.0 MI300X 15 s no-TR was **213 s** (the older 3.3 / 5.2 / 179.5 cells were **DiT total**).
+
+## What's new in v0.13.0
+
+* **Quality-path CDNA flash SDPA** — K/V prefetch + P-tile LDS pad. 864×480 · 15 s dense on MI300X **215 → 199 s** (md5-identical vs the pre-prefetch kernel).
+* **Sol-Attn past 64k tokens** — 1344×768 · 15 s is 109k tokens; static LDS path for ≤1024 KV tiles is unchanged ([issue #10](https://github.com/alexhegit/h3-hip.c/issues/10)).
+* **1.0MP 15 s three-way** (not stacked): dense **947 s**, `--token-reduction` **612 s** (16.9 dB), `--sol-attn` **719 s** (17.7 dB).
 
 ## What's new in v0.12.0
 

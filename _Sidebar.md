@@ -10,4 +10,4 @@
 * [[Known issues]]
 * [[CLI]]
 
-[Project page](https://alexhegit.github.io/h3-hip.c/) · [Repository](https://github.com/alexhegit/h3-hip.c) · [v0.12.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.12.0)
+[Project page](https://alexhegit.github.io/h3-hip.c/) · [Repository](https://github.com/alexhegit/h3-hip.c) · [v0.13.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.13.0)

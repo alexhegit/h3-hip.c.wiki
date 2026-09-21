@@ -12,10 +12,10 @@ the Makefile does **not** probe the GPU.
 Timed scoreboard SKUs are Strix Halo, MI210, and MI300X. MI250 / MI250X share
 `gfx90a` with MI210 but were not timed.
 
-Tagged **v0.12.0** adds per-step TR schedule, fused gate+AdaLN kernel,
-and 3-GPU retune. INT8 DiT is now default on all ISAs. Strix Halo
+Tagged **v0.13.0** adds quality-path CDNA flash SDPA and Sol-Attn past
+64k tokens (1344×768 · 15 s). INT8 DiT is default on all ISAs. Strix Halo
 (gfx1151) fox-s2 **v0.9.0** md5 `1731f95c4aa582597cf83d57f46b8f9e` is the historical
-gate. On v0.12.0 the default 512 px VAE tile changes fox-s2 to
+gate. From v0.12.0 the default 512 px VAE tile changes fox-s2 to
 `34507f072c5cabbde6592b3f70b8fa35`.
 
 ## Build
@@ -23,7 +23,7 @@ gate. On v0.12.0 the default 512 px VAE tile changes fox-s2 to
 ```bash
 git clone https://github.com/alexhegit/h3-hip.c.git
 cd h3-hip.c
-git checkout v0.12.0
+git checkout v0.13.0
 
 # Strix Halo
 make HIP_ARCH=gfx1151 -j$(nproc) h3
@@ -40,7 +40,7 @@ make HIP_ARCH=gfx942 -j$(nproc) h3
 `make clean` does not need `HIP_ARCH`. After switching ISA, `make clean` then
 rebuild. A missing `HIP_ARCH` on any non-clean target is a hard error.
 
-Halo fox-s2 md5 gate (v0.9.0 hash; override `H3_FOX_S2_MD5` on v0.12.0):
+Halo fox-s2 md5 gate (v0.9.0 hash; override `H3_FOX_S2_MD5` on v0.12+):
 
 ```bash
 make HIP_ARCH=gfx1151 halo-regression
@@ -59,8 +59,8 @@ Set `H3_MODEL` if weights are not at the Makefile default
 
 Official [MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3). T2VA uses
 `text_encoder/`, `transformer/`, `vae/`, and the audio decoder. See
-[[T2VA pipeline]] for dtypes (checkpoint BF16/F32; INT8 DiT
-is runtime-only, default on all ISAs).
+[T2VA pipeline](T2VA-pipeline.md) for dtypes (checkpoint BF16/F32; INT8 is
+runtime-only on gfx1151).
 
 ## First T2VA
 
@@ -78,12 +78,16 @@ Three fox presets (all complete MP4s, not stubs):
 
 | Name | Knobs | What you get |
 |------|-------|----------------|
-| **fox-s2** | `--steps 2 --layers 35 --reuse 1` | HIP A/B; gfx1151 md5 gate |
-| **fox-fast** | `--steps 20 --layers 45 --reuse 2` | ~0.9 s complete clip; 11 DiT evals |
+| **fox-s2** | `--steps 2 --layers 35 --reuse 1` | HIP A/B; gfx1151 md5 gate; MI300X warm process E2E **10.6 s** |
+| **fox-fast** | `--steps 20 --layers 45 --reuse 2` | ~0.9 s complete clip; 11 DiT evals; MI300X warm process E2E **9.8 s** |
 | **fox showcase** | `--steps 20 --layers 50 --reuse 1` | README / wiki gallery fox |
 
 For a ~15 s clip, keep fox-fast knobs and raise `--seconds 15` at 864×480
-([[Long video]]). Timings: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md).
+([Long video](Long-video)). Timings: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md).
+On MI300X (tag v0.13.0): `./bench/fox-fast.sh` warm **process
+E2E 9.8 s** (DiT total **5.0 s**); `fox-s2` **10.6 s**; 15 s no-TR
+**199 s**; `fox-15s.sh` **149 s**. v0.12.0 15 s no-TR was **213 s**. Ledger:
+[`docs/perf-runs/MI300X_2026-09-18_full.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/MI300X_2026-09-18_full.md).
 
 Optional **`--token-reduction`** (off by default, same flag as h3-spark.c):
 pairs video tokens in middle DiT blocks. Faster long T2VA; **visible quality
@@ -92,8 +96,9 @@ loss**; fox-s2 md5 gate does not apply. Generate prints a warning when on.
 Optional **`--sol-attn`** (off by default): lossy sparse SDPA for long
 sequences on gfx1151, gfx90a, and gfx942. Quality path stays dense. Fixed-seed
 15 s no-TR E2E/SDPA reductions: Halo −27%/−42%, MI210 −18%/−29%, MI300X
-−11%/−33%. See
-[`docs/SOL_ATTN.md`](https://github.com/alexhegit/h3-hip.c/blob/sol-attn/docs/SOL_ATTN.md).
+−11%/−33%. 1344×768 · 15 s on MI300X: Sol-Attn E2E **719 s** vs dense
+**947 s** (−24%); sequences past 64k tokens use dynamic-shared routing.
+See [`docs/SOL_ATTN.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/SOL_ATTN.md).
 
 On a multi-GPU box bind one card: `H3_HIP_DEVICE=N` (default 0). Do not run two
 weight-streaming T2VA jobs against the same NVMe at once.
@@ -124,6 +129,3 @@ H3_VAE_TILE_PIXELS=272 # restore v0.9.0-sized VAE tiles
 H3_SDPA_CDNA_FLASH=0   # gfx90a: hipBLAS score-matrix SDPA fallback
 H3_SDPA_CDNA_FP16_PV=0 # gfx90a flash: BF16 PV instead of FP16
 ```
-
-What those knobs do, and how the three-SKU scoreboard was built:
-[[Optimizations]]. Long clips: [[Long video]].
