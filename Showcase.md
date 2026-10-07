@@ -22,6 +22,12 @@ The titled [project ident](https://github.com/alexhegit/h3-hip.c/blob/main/asset
 
 `--seconds 2.33` is 56 frames at 24 fps.
 
+## MI300X 15 s FastH3
+
+[![15 s FastH3 / FastH3+TAEH3](https://raw.githubusercontent.com/alexhegit/h3-hip.c/main/assets/showcase/fox-15s-fasth3-2way-gfx942.jpg)](https://github.com/alexhegit/h3-hip.c/blob/main/assets/showcase/fox-15s-fasth3-2way-gfx942.mp4)
+
+864×480 · 362 frames on MI300X. Left is FastH3 4-step, right is FastH3 + TAEH3. Timings and the 768p 62-second run: [[11 minutes to 62 seconds]].
+
 H3 does not render readable captions. Titles such as `Linux 35` or `h3-hip.c` on some clips were added with ffmpeg after generate.
 
 ## Reproduce

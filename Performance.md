@@ -1,8 +1,8 @@
 # Performance
 
-Headline numbers for **v0.13.0** (2026-09-21). v0.12.0 / v0.11.0 stay as tagged baselines. Timed SKUs: **Strix Halo (gfx1151)**, **MI210 (gfx90a)**, **MI300X (gfx942)**. Build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** is the stable GPU figure.
+Headline numbers for the **v0.13.0** three-SKU scoreboard (2026-09-21). v0.12.0 / v0.11.0 stay as tagged baselines. v0.14.0 `--fbc` and v0.15.0 FastH3 / VSA / TAEH3, including Prompt 1 at 768p in **62.22 s**, are on [[11 minutes to 62 seconds]]. Timed SKUs: **Strix Halo (gfx1151)**, **MI210 (gfx90a)**, **MI300X (gfx942)**. Build with an explicit `HIP_ARCH` ([[Getting started]]). Wall time moves with page-cache state; treat **E2E as a band**. **Denoise GPU** is the stable GPU figure.
 
-In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md). Narrative: [[Optimizations]].
+In-tree copy: [`docs/PERFORMANCE.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/PERFORMANCE.md). Narrative for the pre-v0.14 levers: [[Optimizations]].
 
 ## Current release — v0.13.0 (2026-09-21)
 

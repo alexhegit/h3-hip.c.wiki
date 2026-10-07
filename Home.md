@@ -7,11 +7,11 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. On
 *Project ident — 864×480, 56 frames, `--steps 20 --layers 50 --reuse 1`. Click for the MP4.*
 
 **Project page:** [alexhegit.github.io/h3-hip.c](https://alexhegit.github.io/h3-hip.c/)  
-**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.13.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.13.0)  
+**Code:** [alexhegit/h3-hip.c](https://github.com/alexhegit/h3-hip.c) · **Release:** [v0.15.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.15.0)  
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
 
-Current tagged line: **v0.13.0** (2026-09-21). `h3 --info` prints `h3-hip 0.13.0`. INT8 DiT is the default on all three timed SKUs. How the levers work: [[Optimizations]].
+Current tagged line: **v0.15.0** (2026-10-07). `h3 --info` prints `h3-hip 0.15.0`. The three-SKU table below is still the **v0.13.0** scoreboard. v0.14.0 `--fbc` and v0.15.0 VSA+TAEH3: [[11 minutes to 62 seconds]]. INT8 DiT stays the default. How the older levers work: [[Optimizations]].
 
 ## Where it stands (v0.13.0)
 

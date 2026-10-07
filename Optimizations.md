@@ -12,7 +12,10 @@ This page is the **narrative**. Numbers live in
 
 No distillation, no fine-tune, no new MiniMax-H3 checkpoint. Runtime
 quantization, kernel work, memory layout, and two opt-in **lossy** long-video
-paths (token reduction and Sol-Attn).
+paths (token reduction and Sol-Attn). That sentence is this page, through
+v0.13.0. v0.15.0 adds an opt-in 4-step LoRA, a tiny video decoder, and
+sparse video attention. Those stay off unless set:
+[[11 minutes to 62 seconds]].
 
 ## Scoreboard snapshot (v0.12.0, 2026-09-12)
 
