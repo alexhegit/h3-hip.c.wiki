@@ -8,9 +8,22 @@ This page continues [[Home]], which stops at **v0.13.0**. That three-SKU scorebo
 
 **Process E2E** is `/usr/bin/time` until the muxed MP4. Release: [v0.15.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.15.0).
 
+## Where the 10.7× comes from
+
+On this 768p clip the stock path spends **623.5 s** of **668 s** inside the denoiser, and **471 s** of that is attention. The video VAE is another **34 s**. Four different cuts hit those two piles. They are not four names for the same trick.
+
+| cut | what changes | what stays |
+|---|---|---|
+| fewer steps | 50 Euler steps become 4 | all 50 DiT layers, every token |
+| skip a quiet step | block 0 runs; the other 49 blocks may not | the stock checkpoint and schedule |
+| fewer tokens in attention | each video query attends a top slice of video tiles | prefix tokens stay dense |
+| smaller decoder | a conv stack replaces the video VAE | the same latents; audio VAE unchanged |
+
+The 50-to-4 step change is the large one: **668 s → 96.5 s**. Sparse attention then takes denoise from **49.9 s to 35.8 s**. The tiny decoder takes video decode from **34.2 s to 9.8 s**. Stacked, that is **62.22 s**. The 4-step picture is a different schedule, so this is a faster clip, not the dense clip with the same frames.
+
 ## v0.14.0 — `--fbc`
 
-First-block cache. Every denoiser step still runs block 0. If that residual has barely moved, the rest of the step is skipped. It does not replace `--reuse`, and it does not combine with `--token-reduction`.
+Consecutive denoiser steps refine the same latent. Their transformer outputs stay close through the middle of the schedule. First-block cache uses block 0 as a witness for the whole stack: it always runs that block, compares its residual with the previous step, and adds the cached tail from the remaining blocks when the accumulated relative L2 stays under **0.15**. Small moves add up, so a full step still happens once the sum crosses the line. The first and last **2** steps always run every block. Lossy. It does not replace `--reuse`, and it does not combine with `--token-reduction`.
 
 On the 50-step, reuse-1, 832×480 · 5 s clip it is the fastest lossy knob on the stock model, and the closest video to dense:
 
@@ -29,7 +42,13 @@ On 15 s `--reuse 2` only 5 of 11 evaluations skip. Strix Halo **2457 → 2206 s*
 | `--taeh3` | Replaces the video VAE with a tiny decoder. Audio VAE stays. The picture is softer. |
 | `--vsa` | Sparse video attention. Requires the vsa-datafree adapter on `--fasth3-lora`. |
 
-These three reject `--token-reduction`, `--sol-attn`, `--fbc`, and `--reuse` above 1. TAEH3 and VSA stack. VSA is not another decoder.
+**4-step LoRA.** The adapter is folded into the loaded weights at startup (`W += B @ A`, plus a residual diff). The network width does not change. What changes is the sampler: those weights were trained to land the clip in four visits, at timesteps 999, 749, 500, and 250, instead of walking all 50. `--steps` is ignored. Every layer still runs, four times.
+
+**Tiny decoder.** H3's video VAE is a large transformer over the latents. TAEH3 is a short stack of convolutions on the same latent grid: ×16 in space and ×4 in time, in chunks of 5 latent frames. The checkpoint is about **22 MB**. It does not touch the audio VAE, so dialogue and effects still come from the full audio decoder. The picture is softer because the spatial prior is smaller.
+
+**Sparse video attention.** Video tokens are packed into **4×4×4** cubes, 64 tokens each. Text, condition, and audio tokens are tiled separately and never share a tile with video; those prefix tiles stay dense for every query. A video query keeps every prefix tile and only the top `(1 − sparsity)` video tiles. The default sparsity is **0.9**. On this 768p clip that keeps **67 of 660** video tiles. Dropped tiles are not zeroed. A learned gate, `to_gate_compress`, mixes a cheap tile-mean branch back in: `output = fine + coarse × gate`. The fine branch is the selected tiles. The coarse branch is why a hard top-k does not punch a hole in the frame.
+
+These three reject `--token-reduction`, `--sol-attn`, `--fbc`, and `--reuse` above 1. TAEH3 and VSA stack. VSA is not another decoder. Sol-Attn, on the [[Home]] page, is a different sparse attention: it thresholds scores on the stock 50-step model and does not use this gate.
 
 Quality is a visual check. The 4-step picture follows the prompt and is a different composition from the 50-step dense clip. TAEH3 is softer. On the 15 s fox canvas the VSA ending has a second person in the office; the FastH3 ending stays one engineer.
 
