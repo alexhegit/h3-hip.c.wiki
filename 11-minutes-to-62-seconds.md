@@ -4,9 +4,9 @@ One MI300X. VSA+TAEH3. 768p · 5s.
 
 Prompt 1, **1344×768**, **5 seconds**, seed 0, one Instinct MI300X. The stock 50-step INT8 path takes **668.15 s** (11:08) to write the MP4. The same prompt with **VSA+TAEH3** takes **62.22 s**. That is **10.7×** on one GPU.
 
-This page continues [[Home]], which stops at **v0.13.0**. That three-SKU scoreboard is unchanged. gfx1151 and gfx90a were not re-timed for the paths below. The new flags stay off unless set, and they are not in the `bench/` scoreboard.
+This page continues [[Home]], which stops at **v0.13.0**. That three-SKU scoreboard is unchanged. The tables below are MI300X. gfx90a was not re-timed. Strix Halo is the last section. The new flags stay off unless set, and they are not in the `bench/` scoreboard.
 
-**Process E2E** is `/usr/bin/time` until the muxed MP4. Release: [v0.15.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.15.0).
+**Process E2E** is `/usr/bin/time` until the muxed MP4. MI300X numbers: [v0.15.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.15.0). Halo section: [v0.16.0](https://github.com/alexhegit/h3-hip.c/releases/tag/v0.16.0).
 
 ## Where the 10.7× comes from
 
@@ -132,3 +132,24 @@ make HIP_ARCH=gfx942 -j$(nproc) h3
 ```
 
 `--steps 20` is overridden to the four distilled timesteps. `prompt1.txt` is the `prompt` field of NVlabs [`demo_prompt.json`](https://github.com/NVlabs/Sana/blob/sol-engine/models/minimax_h3/demo_prompt.json).
+
+## Strix Halo, v0.16.0
+
+Same three flags, different GPU. gfx1151, 32 GiB VRAM carveout. 768p is outside this machine's target. The 5 s fixture is **832×480**, seed 42, 124 frames. The 15 s fixture is the fox canvas, **864×480**, 362 frames.
+
+Two kernels exist only because this ISA is wave32.
+
+**VSA fine attention.** CDNA uses the wave64 MFMA kernel. gfx1151 does not. The scalar fine kernel made 5 s SDPA **271 s**, slower than dense FastH3. The wave32 rocWMMA kernel follows the same fragment map as dense gfx1151 SDPA and brings that SDPA to **38 s**. `H3_VSA_MFMA=0` keeps the scalar kernel.
+
+**TAEH3 conv.** The first decoder wrote one pixel at a time and reloaded the input for every output channel. The tiled kernel keeps a 16×8 tile, plus the 3×3 border, in on-chip memory and reuses it across 32 output channels (16 for the 1×1 layers). `H3_TAEH3_NAIVE=1` restores the per-pixel kernel. On the 5 s VSA clip the muxed file matches that per-pixel run byte for byte.
+
+| path | E2E | decode |
+|---|---|---|
+| 5 s VSA + TAEH3 | **226.69 s** (−8.4% vs 247.59 s) | **6.689 s** (−76%, 4.2× vs 28.111 s) |
+| 15 s fox FastH3 + TAEH3 | **1435.79 s** (−16% vs 1706.16 s) | **19.475 s** (−92%, 12.6× vs 245.291 s) |
+
+The 5 s baseline is the same VSA command with the per-pixel conv. The 15 s baseline is that FastH3 command with the full video VAE, so the 12.6× is a smaller decoder plus the tiled conv. About 44 s of the 270 s end-to-end gap is denoise variance between the two launches. Peaks stay **23.897 GiB** (5 s VSA) and **29.522 GiB** (15 s).
+
+`./bench/fox-15s-fasth3.sh` reproduces the 15 s row. It is not a scoreboard preset.
+
+Ledger: [`docs/perf-runs/HALO_FASTH3_2026-10-09.md`](https://github.com/alexhegit/h3-hip.c/blob/main/docs/perf-runs/HALO_FASTH3_2026-10-09.md).
