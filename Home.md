@@ -11,7 +11,7 @@ HIP port of [antirez/h3.c](https://github.com/antirez/h3.c) for **AMD GPUs**. On
 **Weights:** [MiniMaxAI/MiniMax-H3](https://huggingface.co/MiniMaxAI/MiniMax-H3)  
 **Upstream:** [antirez/h3.c](https://github.com/antirez/h3.c) · **CUDA sibling:** [alexhegit/h3-spark.c](https://github.com/alexhegit/h3-spark.c)
 
-Current tagged line: **v0.16.0** (2026-10-10). `h3 --info` prints `h3-hip 0.16.0`. The three-SKU table below is still the **v0.13.0** scoreboard. v0.14.0 `--fbc` and the MI300X 768p path: [[11 minutes to 62 seconds]]. Strix Halo rocWMMA VSA and the tiled TAEH3 conv are the last section of that page. INT8 DiT stays the default. How the older levers work: [[Optimizations]].
+Current tagged line: **v0.19.0** (2026-11-10): the Radeon AI PRO R9700 and ComfyUI through `h3 --serve` ([[ComfyUI]]). `h3 --info` prints `h3-hip 0.19.0`. The three-SKU table below is still the **v0.13.0** scoreboard. v0.14.0 `--fbc` and the MI300X 768p path: [[11 minutes to 62 seconds]]. Strix Halo rocWMMA VSA and the tiled TAEH3 conv are the last section of that page. INT8 DiT stays the default. How the older levers work: [[Optimizations]].
 
 ## Where it stands (v0.13.0)
 
@@ -115,6 +115,7 @@ Full setup: [[Getting started]].
 * [[T2VA pipeline]] — models and dtypes
 * [[Showcase]] — gfx1151 clips and reproduce commands
 * [[Long video]] — 10 s / 15 s cinematic, `--token-reduction`
+* [[ComfyUI]] — render from ComfyUI through `h3 --serve`
 * [[Optimizations]] — INT8, flash SDPA, TR, Sol-Attn, and the three-SKU scoreboard
 * [[Performance]] — fox-s2 / fox-fast / long T2VA scoreboard
 * [[Known issues]] — HIP gaps that do not block default T2VA
